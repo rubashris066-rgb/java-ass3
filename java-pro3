@@ -1,0 +1,165 @@
+Mini Project – Employee Management System
+Aim: To develop an Employee Management System using Java Collections, File I/O, and Exception Handling.
+Features:
+1. Add Employee
+2. Display Employees
+3. Save Employee Details to File
+4. Load Employee Details from File
+5. Exit
+import java.util.*;
+import java.io.*;
+class Employee {
+    int id;
+    String name, department;
+    double salary;
+    Employee(int id, String name, String department, double salary) {
+        this.id = id;
+        this.name = name;
+        this.department = department;
+        this.salary = salary;
+    }
+    public String toString() {
+        return id + "," + name + "," + department + "," + salary;
+    }
+}
+public class EmployeeManagement {
+    static ArrayList<Employee> employees = new ArrayList<>();
+    static Scanner sc = new Scanner(System.in);
+    static void addEmployee() {
+        try {
+            System.out.print("Enter ID: ");
+            int id = Integer.parseInt(sc.nextLine());
+            for (Employee e : employees) {
+                if (e.id == id) {
+                    System.out.println("ID already exists!");
+                    return;
+                }
+            }
+            System.out.print("Enter Name: ");
+            String name = sc.nextLine();
+            System.out.print("Enter Department: ");
+            String department = sc.nextLine();
+            System.out.print("Enter Salary: ");
+            double salary = Double.parseDouble(sc.nextLine());
+            if (name.isEmpty() || department.isEmpty() || salary < 0) {
+                System.out.println("Invalid employee details!");
+                return;
+            }
+            employees.add(new Employee(id, name, department, salary));
+            System.out.println("Employee added successfully!");
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid input!");
+        }
+    }
+    static void displayEmployees() {
+        if (employees.isEmpty()) {
+            System.out.println("No employee records found.");
+            return;
+        }
+        for (Employee e : employees) {
+            System.out.println(e);
+        }
+    }
+    static void saveEmployees() {
+        try {
+            FileWriter fw = new FileWriter("employees.txt");
+            for (Employee e : employees) {
+                fw.write(e.toString() + "\n");
+            }
+            fw.close();
+            System.out.println("Data saved successfully!");
+        } catch (IOException e) {
+            System.out.println("File error!");
+        }
+    }
+    static void loadEmployees() {
+        try {
+            BufferedReader br = new BufferedReader(
+                new FileReader("employees.txt"));
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] data = line.split(",");
+                int id = Integer.parseInt(data[0]);
+                boolean exists = false;
+                for (Employee e : employees) {
+                    if (e.id == id) {
+                        exists = true;
+                        break;
+                    }
+                }
+                if (!exists) {
+                    employees.add(new Employee(
+                        id,
+                        data[1],
+                        data[2],
+                        Double.parseDouble(data[3])
+                    ));
+                }
+            }
+            br.close();
+            System.out.println("Data loaded successfully!");
+        } catch (IOException | NumberFormatException |
+                 ArrayIndexOutOfBoundsException e) {
+            System.out.println("Unable to load employee data!");
+        }
+    }
+    public static void main(String[] args) {
+        int choice;
+        do {
+            System.out.println("\n--- EMPLOYEE MANAGEMENT SYSTEM ---");
+            System.out.println("1. Add Employee");
+            System.out.println("2. Display Employees");
+            System.out.println("3. Save Employees");
+            System.out.println("4. Load Employees");
+            System.out.println("5. Exit");
+            System.out.print("Enter choice: ");
+            try {
+                choice = Integer.parseInt(sc.nextLine());
+                switch (choice) {
+                    case 1:
+                        addEmployee();
+                        break;
+                    case 2:
+                        displayEmployees();
+                        break;
+                    case 3:
+                        saveEmployees();
+                        break;
+                    case 4:
+                        loadEmployees();
+                        break;
+                    case 5:
+                        System.out.println("Thank you!");
+                        break;
+                    default:
+                        System.out.println("Invalid choice!");
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("Enter a valid number!");
+                choice = 0;
+            }
+        } while (choice != 5);
+        sc.close();
+    }
+}
+Sample Output:
+--- EMPLOYEE MANAGEMENT SYSTEM ---
+1. Add Employee
+2. Display Employees
+3. Save Employees
+4. Load Employees
+5. Exit
+Enter choice: 1
+Enter ID: 101
+Enter Name: Arun
+Enter Department: IT
+Enter Salary: 25000
+Employee added successfully!
+Enter choice: 2
+101,Arun,IT,25000.0
+Enter choice: 3
+Data saved successfully!
+Enter choice: 5
+Thank you!
+Generated file – employees.txt
+101,Arun,IT,25000.0
